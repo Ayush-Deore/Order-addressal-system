@@ -1,10 +1,12 @@
 import { Pool, neonConfig } from '@neondatabase/serverless';
 import { PrismaNeon } from '@prisma/adapter-neon';
 import { PrismaClient } from '@prisma/client';
-import ws from 'ws';
 
-// Sets up WebSocket connection for Neon to bypass firewall on port 5432
-neonConfig.webSocketConstructor = ws;
+// Only set ws in Node.js environments (not Edge)
+if (typeof globalThis.WebSocket === 'undefined') {
+  const ws = require('ws');
+  neonConfig.webSocketConstructor = ws;
+}
 
 if (!process.env.DATABASE_URL) {
     console.error("CRITICAL ERROR: DATABASE_URL is missing from environment variables.");
